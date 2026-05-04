@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>F-35 GSP Denetim Simülasyonu (CAD Edition)</title>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#040814;font-family:'Inter',sans-serif;overflow-x:hidden}
+  .mono{font-family:'Share Tech Mono',monospace}
+  
+  .hud-scan{animation:scan 2s linear infinite}
+  @keyframes scan{0%{transform:translateY(-100%)}100%{transform:translateY(400%)}}
+  .blink{animation:blink 1.5s step-end infinite}
+  @keyframes blink{50%{opacity:0}}
+  
+  /* SVG Overlays */
+  .cad-overlay-path {
+    fill: transparent;
+    stroke: transparent;
+    stroke-width: 2;
+    cursor: crosshair;
+    transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .cad-overlay-path.active {
+    stroke-width: 3;
+    animation: pulse-glow 2s infinite alternate;
+  }
+  @keyframes pulse-glow {
+    0% { filter: drop-shadow(0 0 5px currentColor); }
+    100% { filter: drop-shadow(0 0 20px currentColor) drop-shadow(0 0 5px currentColor); }
+  }
+
+  /* Filter Buttons */
+  .control-btn {
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .control-btn:hover {
+    transform: translateY(-2px);
+  }
+  
+  /* Custom Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #0a1128; }
+  ::-webkit-scrollbar-thumb { background: #1e3a5f; border-radius: 4px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect } = React;
+
+const PARTS = [
+  {
+    id:"ENG-F135", title:"F135 Turbofan Motor Çekirdeği", category:"missing",
+    status:"KRİTİK EKSİK", finding:"Envanterde Bulunamadı", root:"Madde 4 İhlali", severity:"CRITICAL",
+    notes:"Motor çekirdeği as-built verileriyle uyuşmuyor. Fiziksel sayımda depo lokasyonunda tespit edilemedi.",
+    color: "#ff2a2a",
+    points: "720,300 880,190 920,230 760,340" // Engine area
+  },
+  {
+    id:"SYS-RDR-81", title:"AN/APG-81 AESA Radarı", category:"missing",
+    status:"DOĞRULANAMADI", finding:"Uyumsuz Seri No", root:"Tedarik Zinciri Hatası", severity:"CRITICAL",
+    notes:"Radome içerisindeki AESA modülünün seri numarası tedarik zinciri evraklarıyla eşleşmiyor.",
+    color: "#ff2a2a",
+    points: "120,740 220,680 180,790 80,780" // Nose radar area
+  },
+  {
+    id:"ACT-WB-02", title:"Silah Bayı Aktüatörü", category:"missing",
+    status:"DOĞRULANAMADI", finding:"Bilinmeyen Menşei", root:"Madde 4 İhlali", severity:"CRITICAL",
+    notes:"Piston bağlantılarındaki üretim kodları sistemde kayıtlı değil.",
+    color: "#ff2a2a",
+    points: "380,620 480,560 520,600 420,660" // Lower mid area
+  },
+  {
+    id:"SN-DAS-04", title:"DAS Sensörü (EOTS)", category:"approved",
+    status:"DOĞRULANDI", finding:"Uyumlu", root:"BLK4 Standart", severity:"OK",
+    notes:"Tüm optik sensörlerin konfigürasyon durumu ve yazılım kalibrasyonları BLK4 gereksinimlerini karşılıyor.",
+    color: "#3b82f6",
+    points: "260,650 330,600 370,640 300,690" // Under cockpit
+  },
+  {
+    id:"SN-CNI-07", title:"CNI Haberleşme Sistemi", category:"approved",
+    status:"DOĞRULANDI", finding:"Uyumlu", root:"Rev-C Standart", severity:"OK",
+    notes:"Aviyonik sistem şifreleme ve haberleşme modülleri sorunsuz doğrulandı.",
+    color: "#3b82f6",
+    points: "380,480 480,420 520,460 420,520" // Top spine
+  },
+  {
+    id:"LND-GR-R", title:"Sağ İniş Takımı Dikmesi", category:"supply",
+    status:"TEDARİK SAPMASI", finding:"Alt-Yüklenici Hatası", root:"Gecikme / Malzeme", severity:"WARN",
+    notes:"Alt-yüklenici tarafından üretilen döküm parçasında malzeme sapması raporlandı. Yeniden analiz ediliyor.",
+    color: "#eab308",
+    points: "600,750 680,690 730,800 640,860" // Bottom right
+  },
+];
+
+function App(){
+  const [filter, setFilter] = useState(null);
+  const [hoveredId, setHoveredId] = useState(null);
+  
+  const hoveredPart = PARTS.find(p => p.id === hoveredId) || null;
+
+  const FILTERS = [
+    {key:"missing", label:"Kayıp / Doğrulanamayan Parçalar", color:"#ff2a2a"},
+    {key:"approved", label:"Onaylı Konfigürasyon", color:"#3b82f6"},
+    {key:"supply", label:"Uluslararası Tedarik Ağı", color:"#eab308"},
+  ];
+
+  return (
+    <div style={{minHeight:"100vh", background:"#040814", color:"#fff", display:"flex", flexDirection:"column"}}>
+      
+      {/* Header */}
+      <header style={{padding:"25px 40px", borderBottom:"1px solid rgba(59, 130, 246, 0.15)", background:"linear-gradient(180deg, #0a1128 0%, #040814 100%)"}}>
+        <div style={{display:"flex", justifyContent:"space-between", alignItems:"flex-start", maxWidth: 1400, margin:"0 auto", width:"100%"}}>
+          <div>
+            <div style={{display:"flex", alignItems:"center", gap: 12, marginBottom: 12}}>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" strokeWidth="2">
+                <polygon points="12 2 2 7 12 12 22 7"></polygon>
+                <polyline points="2 17 12 22 22 17"></polyline>
+                <polyline points="2 12 12 17 22 12"></polyline>
+              </svg>
+              <span className="mono" style={{color:"#3b82f6", fontSize: 13, letterSpacing: 3, fontWeight: 600}}>ISO 10007 — MADDE 4 SİMÜLASYONU</span>
+            </div>
+            <h1 style={{fontSize:"2rem", fontWeight: 700, lineHeight: 1.2, marginBottom: 8, letterSpacing:"-0.5px"}}>F-35 Programı — Hesap Verebilirlik Krizi</h1>
+            <p style={{color:"#94a3b8", fontSize:"1rem", maxWidth: 600, lineHeight: 1.5}}>Pentagon'un üst üste 8 yıldır geçemediği mali denetimin perde arkası. As-built ile As-designed konfigürasyon uyumsuzluk analizi.</p>
+          </div>
+          <div style={{textAlign:"right", fontFamily:"monospace", background:"rgba(59, 130, 246, 0.05)", padding:"15px 20px", borderRadius: 8, border:"1px solid rgba(59, 130, 246, 0.1)"}}>
+            <div style={{color:"#3b82f6", fontSize: 13, letterSpacing: 2, marginBottom: 6, fontWeight: 600}}>ISOMETRIC CAD VIEW</div>
+            <div style={{color:"#64748b", fontSize: 11}}>Z-AXIS EXPLODED MODE</div>
+            <div style={{color:"#64748b", fontSize: 11, marginTop: 4}}>SYSTEM: ACTIVE</div>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main style={{flex: 1, display:"flex", flexDirection:"column", position:"relative"}}>
+        
+        {/* The massive 1024x1024 image scaled down, centered */}
+        <div style={{
+          flex: 1, 
+          position: "relative", 
+          width: "100%", 
+          display:"flex", 
+          justifyContent:"center", 
+          alignItems:"center",
+          background: "radial-gradient(circle at center, #0a1428 0%, #040814 70%)",
+          overflow: "hidden"
+        }}>
+          
+          <div style={{
+            position: "relative", 
+            width: "100%", 
+            maxWidth: 1024, 
+            aspectRatio: "1/1"
+          }}>
+            {/* The base CAD Image */}
+            <img 
+               src="assets/f35-cad-bg.jpg" 
+               alt="F-35 Detailed CAD Wireframe" 
+               style={{
+                 position: "absolute", 
+                 top: 0, left: 0, 
+                 width: "100%", height: "100%", 
+                 objectFit: "contain",
+                 filter: filter ? "contrast(0.8) brightness(0.6)" : "contrast(1.1)",
+                 transition: "filter 0.5s ease"
+               }} 
+            />
+
+            {/* Interactive SVG Overlay on top of the image */}
+            <svg 
+              viewBox="0 0 1024 1024" 
+              style={{
+                position:"absolute", 
+                top:0, left:0, 
+                width:"100%", height:"100%", 
+                zIndex:10
+              }}
+            >
+              {PARTS.map(p => {
+                const isFiltered = filter === p.category;
+                const isHovered = hoveredId === p.id;
+                const isActive = isFiltered || isHovered;
+                const opacity = isActive ? 0.6 : 0;
+                
+                return (
+                  <polygon 
+                    key={p.id}
+                    points={p.points}
+                    className={"cad-overlay-path " + (isActive ? "active" : "")}
+                    style={{
+                      fill: p.color,
+                      fillOpacity: opacity,
+                      stroke: p.color,
+                      strokeOpacity: isActive ? 1 : 0
+                    }}
+                    onMouseEnter={() => setHoveredId(p.id)}
+                    onMouseLeave={() => setHoveredId(null)}
+                  />
+                );
+              })}
+            </svg>
+          </div>
+
+          {/* HUD Panel (Fixed Bottom Right inside the viewer) */}
+          <div style={{
+            position: "absolute", 
+            bottom: 40, right: 40, 
+            width: 340, 
+            background: "rgba(4, 9, 20, 0.95)",
+            border: `1px solid ${hoveredPart ? hoveredPart.color + '44' : '#1e3a8a'}`,
+            borderTop: `3px solid ${hoveredPart ? hoveredPart.color : '#1e3a8a'}`,
+            borderRadius: 8, 
+            padding: 24,
+            boxShadow: hoveredPart ? `0 0 30px ${hoveredPart.color}22, 0 10px 40px rgba(0,0,0,0.8)` : "0 10px 40px rgba(0,0,0,0.8)",
+            backdropFilter: "blur(16px)",
+            transition: "all 0.4s cubic-bezier(0.16, 1, 0.3, 1)",
+            zIndex: 100,
+            opacity: hoveredPart ? 1 : 0,
+            transform: hoveredPart ? "translateY(0)" : "translateY(20px)",
+            pointerEvents: hoveredPart ? "auto" : "none"
+          }}>
+            {hoveredPart && (
+              <>
+                <div style={{position:"absolute", top:0, left:0, right:0, height:2, background:`linear-gradient(90deg,transparent,${hoveredPart.color},transparent)`, opacity:0.5, overflow:"hidden"}}>
+                  <div className="hud-scan" style={{height:"100%", background:`linear-gradient(180deg,${hoveredPart.color},transparent)`}}/>
+                </div>
+                
+                <div style={{display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom: 20, paddingBottom: 16, borderBottom:"1px solid rgba(59, 130, 246, 0.15)"}}>
+                  <span className="mono" style={{color:"#fff", fontSize: 13, letterSpacing: 2}}>GSP DENETİM RAPORU</span>
+                  <span className="mono blink" style={{color: hoveredPart.color, fontSize: 11, fontWeight: 600}}>● LIVE</span>
+                </div>
+                
+                <div className="mono" style={{color:"#60a5fa", fontSize: 11, marginBottom: 6}}>ID: {hoveredPart.id}</div>
+                <div style={{color:"#fff", fontSize: 18, fontWeight: 600, marginBottom: 24}}>{hoveredPart.title}</div>
+                
+                {[
+                  ["DURUM", hoveredPart.status, hoveredPart.color],
+                  ["DENETİM BULGUSU", hoveredPart.finding, "#f1f5f9"],
+                  ["KÖK NEDEN", hoveredPart.root, "#cbd5e1"],
+                ].map(([k, v, c]) => (
+                  <div key={k} style={{marginBottom: 12, padding:"10px 14px", background:"rgba(0,0,0,0.4)", borderRadius: 6, borderLeft:`2px solid ${hoveredPart.color}44`}}>
+                    <div className="mono" style={{color:"#64748b", fontSize: 10, marginBottom: 4}}>{k}</div>
+                    <div style={{color: c, fontSize: 13, fontWeight: 500}}>{v}</div>
+                  </div>
+                ))}
+                
+                <div style={{marginTop: 16, padding:"12px 14px", background:"rgba(59, 130, 246, 0.05)", borderRadius: 6, border:"1px solid rgba(59, 130, 246, 0.1)"}}>
+                  <div className="mono" style={{color:"#60a5fa", fontSize: 10, marginBottom: 6}}>DENETÇI NOTU</div>
+                  <div style={{color:"#94a3b8", fontSize: 12, lineHeight: 1.6}}>{hoveredPart.notes}</div>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+
+        {/* Filters (Bottom Strip) */}
+        <div style={{padding:"30px", background:"linear-gradient(0deg, #0a1128 0%, #040814 100%)", borderTop:"1px solid rgba(59, 130, 246, 0.15)"}}>
+          <div style={{display:"flex", justifyContent:"center", gap: 20, flexWrap:"wrap", maxWidth: 1000, margin:"0 auto"}}>
+            {FILTERS.map(f => {
+              const active = filter === f.key;
+              return (
+                <button 
+                  key={f.key} 
+                  onClick={() => setFilter(active ? null : f.key)} 
+                  className="control-btn"
+                  style={{
+                    display:"flex", alignItems:"center", gap: 14,
+                    padding:"16px 32px",
+                    border:`1px solid ${active ? f.color : '#1e3a8a'}`,
+                    borderRadius: 40,
+                    background: active ? `${f.color}15` : "rgba(10, 20, 40, 0.6)",
+                    color: active ? "#fff" : "#94a3b8",
+                    fontSize:"1rem", fontWeight: 500,
+                    cursor:"pointer",
+                    boxShadow: active ? `0 0 25px ${f.color}44` : "none",
+                  }}
+                >
+                  <div style={{
+                    width: 12, height: 12, borderRadius:"50%",
+                    background: active ? f.color : "#1e3a8a",
+                    boxShadow: active ? `0 0 10px ${f.color}` : "none",
+                    transition: "all 0.3s",
+                  }}/>
+                  {f.label}
+                </button>
+              );
+            })}
+          </div>
+          <div style={{textAlign:"center", marginTop: 24, fontFamily:"monospace", color:"#475569", fontSize: 11, letterSpacing: 1}}>
+            HOVER OVER CAD COMPONENTS FOR GSP AUDIT REPORT · CLICK FILTERS TO HIGHLIGHT CATEGORY ZONES
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>

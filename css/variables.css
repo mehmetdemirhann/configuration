@@ -1,0 +1,84 @@
+/* ═══════════════════════════════════════════
+   Design Tokens — Black & White Premium
+   ═══════════════════════════════════════════ */
+
+:root {
+  /* ─── Colors ─── */
+  --bg-primary:     #070707;
+  --bg-secondary:   #111111;
+  --bg-tertiary:    #1a1a1a;
+  --bg-card:        #0e0e0e;
+  --bg-card-hover:  #161616;
+  --bg-code:        #1c1c1c;
+
+  --text-primary:   #f0f0f0;
+  --text-secondary: #999999;
+  --text-muted:     #555555;
+  --text-accent:    #ffffff;
+
+  --border:         #222222;
+  --border-hover:   #3a3a3a;
+  --border-subtle:  #1a1a1a;
+
+  --accent:         #ffffff;
+  --accent-dim:     rgba(255, 255, 255, 0.06);
+  --accent-glow:    rgba(255, 255, 255, 0.03);
+
+  /* Standard explanation box */
+  --standard-bg:    #0c0c0c;
+  --standard-border:#2a2a2a;
+  --standard-accent:#888888;
+
+  /* Our explanation box */
+  --explain-bg:     #0f0f0f;
+  --explain-border: #333333;
+  --explain-accent: #cccccc;
+
+  /* ─── Typography ─── */
+  --font-sans:      'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono:      'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+  --font-display:   'Inter', sans-serif;
+
+  /* Fluid type scale */
+  --fs-xs:    clamp(0.7rem, 0.65rem + 0.25vw, 0.8rem);
+  --fs-sm:    clamp(0.8rem, 0.75rem + 0.25vw, 0.9rem);
+  --fs-base:  clamp(0.95rem, 0.9rem + 0.25vw, 1.05rem);
+  --fs-md:    clamp(1.1rem, 1rem + 0.5vw, 1.25rem);
+  --fs-lg:    clamp(1.4rem, 1.2rem + 1vw, 1.75rem);
+  --fs-xl:    clamp(1.8rem, 1.5rem + 1.5vw, 2.5rem);
+  --fs-2xl:   clamp(2.2rem, 1.8rem + 2vw, 3.5rem);
+  --fs-hero:  clamp(2.8rem, 2rem + 4vw, 5.5rem);
+
+  /* ─── Spacing ─── */
+  --space-xs:   0.25rem;
+  --space-sm:   0.5rem;
+  --space-md:   1rem;
+  --space-lg:   1.5rem;
+  --space-xl:   2rem;
+  --space-2xl:  3rem;
+  --space-3xl:  4rem;
+  --space-4xl:  6rem;
+  --space-5xl:  8rem;
+
+  /* ─── Layout ─── */
+  --container-max:  1200px;
+  --article-max:    740px;
+  --nav-height:     64px;
+  --border-radius:  8px;
+  --radius-lg:      12px;
+  --radius-xl:      16px;
+
+  /* ─── Transitions ─── */
+  --ease-out:       cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out:    cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-bounce:    cubic-bezier(0.34, 1.56, 0.64, 1);
+  --duration-fast:  0.2s;
+  --duration-base:  0.35s;
+  --duration-slow:  0.6s;
+
+  /* ─── Shadows ─── */
+  --shadow-sm:    0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-md:    0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-lg:    0 8px 30px rgba(0, 0, 0, 0.5);
+  --shadow-glow:  0 0 40px rgba(255, 255, 255, 0.03);
+}

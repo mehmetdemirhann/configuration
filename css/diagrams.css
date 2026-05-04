@@ -1,0 +1,542 @@
+/* ═══════════════════════════════════════════
+   Diagrams & SVG Styles
+   ═══════════════════════════════════════════ */
+
+/* ─── Flowchart Container ─── */
+.flowchart-container {
+  position: relative;
+  margin: var(--space-3xl) 0;
+  padding: var(--space-2xl);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+}
+
+.flowchart-container__title {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text-accent);
+  margin-bottom: var(--space-xl);
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.flowchart-container__title svg {
+  width: 20px;
+  height: 20px;
+  color: var(--text-secondary);
+}
+
+/* ─── SVG Flowchart ─── */
+.flowchart svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.flowchart-node {
+  transition: all var(--duration-base) var(--ease-out);
+}
+
+.flowchart-node rect,
+.flowchart-node circle,
+.flowchart-node polygon {
+  fill: var(--bg-tertiary);
+  stroke: var(--border-hover);
+  stroke-width: 1.5;
+  transition: all var(--duration-base);
+}
+
+.flowchart-node.active rect,
+.flowchart-node.active circle,
+.flowchart-node.active polygon {
+  stroke: var(--text-accent);
+  stroke-width: 2;
+  fill: var(--bg-card-hover);
+}
+
+.flowchart-node.active text {
+  fill: var(--text-accent);
+}
+
+.flowchart-node text {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  fill: var(--text-secondary);
+  text-anchor: middle;
+  dominant-baseline: central;
+  transition: fill var(--duration-base);
+}
+
+.flowchart-node .node-number {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--text-muted);
+}
+
+/* Connector lines */
+.flowchart-line {
+  stroke: var(--border);
+  stroke-width: 1.5;
+  fill: none;
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  transition: stroke var(--duration-base);
+}
+
+.flowchart-line.drawn {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1.2s var(--ease-out);
+}
+
+.flowchart-line.active {
+  stroke: var(--text-secondary);
+}
+
+.flowchart-arrow {
+  fill: var(--border);
+  transition: fill var(--duration-base);
+}
+
+.flowchart-arrow.active {
+  fill: var(--text-secondary);
+}
+
+/* ─── Detailed Illustration Container ─── */
+.illustration-container {
+  position: relative;
+  margin: var(--space-3xl) 0;
+  padding: var(--space-2xl);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+}
+
+.illustration-container__title {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text-accent);
+  margin-bottom: var(--space-md);
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.illustration-container__subtitle {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  margin-bottom: var(--space-xl);
+}
+
+/* ─── SVG Illustration ─── */
+.illustration svg {
+  width: 100%;
+  max-width: 700px;
+  margin: 0 auto;
+  display: block;
+}
+
+.illustration-part {
+  cursor: pointer;
+  transition: all var(--duration-base);
+}
+
+.illustration-part:hover {
+  filter: brightness(1.3);
+}
+
+.illustration-part.highlighted {
+  filter: brightness(1.5);
+}
+
+.illustration-part text {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  fill: var(--text-secondary);
+}
+
+/* Part label lines */
+.label-line {
+  stroke: var(--text-muted);
+  stroke-width: 0.5;
+  stroke-dasharray: 3 2;
+}
+
+/* ─── Part Info Tooltip ─── */
+.part-info {
+  position: absolute;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-hover);
+  border-radius: var(--radius-lg);
+  padding: var(--space-md) var(--space-lg);
+  max-width: 280px;
+  z-index: 50;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(5px);
+  transition: all var(--duration-fast) var(--ease-out);
+  box-shadow: var(--shadow-lg);
+}
+
+.part-info.visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.part-info__name {
+  font-weight: 600;
+  font-size: var(--fs-sm);
+  color: var(--text-accent);
+  margin-bottom: var(--space-xs);
+}
+
+.part-info__ci {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  margin-bottom: var(--space-sm);
+}
+
+.part-info__desc {
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+/* ─── Animation Scene ─── */
+.animation-scene {
+  position: relative;
+  margin: var(--space-2xl) 0;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+}
+
+.animation-scene__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-md) var(--space-xl);
+  border-bottom: 1px solid var(--border);
+}
+
+.animation-scene__title {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.animation-scene__controls {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.animation-scene__btn {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 14px;
+  transition: all var(--duration-fast);
+  cursor: pointer;
+  background: transparent;
+}
+
+.animation-scene__btn:hover {
+  border-color: var(--border-hover);
+  color: var(--text-primary);
+  background: var(--accent-dim);
+}
+
+.animation-scene__btn.active {
+  background: var(--text-accent);
+  color: var(--bg-primary);
+  border-color: var(--text-accent);
+}
+
+.animation-scene__canvas {
+  padding: var(--space-2xl);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 350px;
+}
+
+.animation-scene__canvas svg {
+  width: 100%;
+  max-width: 500px;
+  height: auto;
+}
+
+/* ─── Coffee Machine Animation ─── */
+
+/* Water flow */
+@keyframes waterFlow {
+  0% { stroke-dashoffset: 50; opacity: 0; }
+  20% { opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+
+/* Steam */
+@keyframes steamRise {
+  0% { transform: translateY(0) scaleX(1); opacity: 0.6; }
+  50% { transform: translateY(-15px) scaleX(1.3); opacity: 0.3; }
+  100% { transform: translateY(-30px) scaleX(0.8); opacity: 0; }
+}
+
+.steam-particle {
+  animation: steamRise 2s ease-out infinite;
+}
+
+.steam-particle:nth-child(2) { animation-delay: 0.5s; }
+.steam-particle:nth-child(3) { animation-delay: 1s; }
+
+/* Coffee drip */
+@keyframes coffeeDrip {
+  0% { transform: translateY(0); opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: translateY(40px); opacity: 0; }
+}
+
+.coffee-drip {
+  animation: coffeeDrip 1.5s ease-in infinite;
+}
+
+.coffee-drip:nth-child(2) { animation-delay: 0.5s; }
+
+/* Button LED blink */
+@keyframes ledBlink {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}
+
+.led-light {
+  animation: ledBlink 1.5s ease-in-out infinite;
+}
+
+/* Coffee fill */
+@keyframes coffeeFill {
+  0% { height: 0; }
+  100% { height: var(--fill-height, 30px); }
+}
+
+/* Machine vibration */
+@keyframes machineVibrate {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-0.5px); }
+  75% { transform: translateX(0.5px); }
+}
+
+/* ─── Interactive Legend ─── */
+.diagram-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-top: var(--space-xl);
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--border);
+}
+
+.diagram-legend__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-md);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all var(--duration-fast);
+}
+
+.diagram-legend__item:hover {
+  border-color: var(--border-hover);
+  color: var(--text-secondary);
+}
+
+.diagram-legend__item.active {
+  border-color: var(--text-secondary);
+  color: var(--text-primary);
+  background: var(--accent-dim);
+}
+
+.diagram-legend__color {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  border: 1px solid var(--border-hover);
+}
+
+/* ─── Responsive ─── */
+@media (max-width: 768px) {
+  .flowchart-container,
+  .illustration-container,
+  .animation-scene {
+    padding: var(--space-lg);
+    margin: var(--space-2xl) calc(-1 * var(--space-md));
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+  }
+
+  .animation-scene__canvas {
+    min-height: 250px;
+    padding: var(--space-lg);
+  }
+
+  .tm-table { font-size: 11px; }
+  .tm-th { font-size: 10px; }
+  .tm-arrow-cell { display: none; }
+}
+
+/* ═══════════════════════════════════════════
+   Terminology Matrix (Madde 2)
+   ═══════════════════════════════════════════ */
+.tm-wrapper {
+  overflow-x: auto;
+}
+
+.tm-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 6px;
+}
+
+.tm-th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  padding: 8px 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid var(--border);
+}
+
+.tm-row {
+  opacity: 0;
+  animation: tmFadeIn 0.5s ease-out forwards;
+}
+
+@keyframes tmFadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.tm-cell {
+  padding: 12px;
+  vertical-align: middle;
+}
+
+.tm-discipline {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  background: var(--bg-tertiary);
+  border-radius: 4px 0 0 4px;
+  border-left: 2px solid #444;
+  font-weight: 600;
+}
+
+.tm-term-cell {
+  background: var(--bg-tertiary);
+}
+
+.tm-term {
+  display: block;
+  font-weight: 600;
+  color: var(--text-accent);
+  font-size: 13px;
+}
+
+.tm-meaning {
+  display: block;
+  font-size: 11px;
+  color: var(--text-muted);
+  font-style: italic;
+  margin-top: 2px;
+}
+
+.tm-arrow-cell {
+  text-align: center;
+  padding: 8px 4px;
+}
+
+.tm-iso-cell {
+  background: rgba(74, 138, 90, 0.06);
+  border-left: 2px solid #4a8a5a;
+  border-radius: 0 4px 4px 0;
+}
+
+.tm-iso-term {
+  display: block;
+  font-weight: 600;
+  color: #6abf7a;
+  font-size: 13px;
+  font-family: var(--font-mono);
+}
+
+.tm-iso-def {
+  display: block;
+  font-size: 10px;
+  color: #4a8a5a;
+  margin-top: 2px;
+  line-height: 1.4;
+}
+
+.tm-row:hover .tm-discipline,
+.tm-row:hover .tm-term-cell {
+  background: var(--bg-card-hover);
+}
+
+.tm-row:hover .tm-iso-cell {
+  background: rgba(74, 138, 90, 0.12);
+}
+
+.tm-footer {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-md);
+  margin-top: var(--space-xl);
+  padding: var(--space-lg);
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+}
+
+.tm-footer-icon {
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.tm-footer-text {
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+/* ═══════════════════════════════════════════
+   Decision Tree (Madde 3)
+   ═══════════════════════════════════════════ */
+.dt-node text {
+  font-family: var(--font-sans);
+}
+
+/* ═══════════════════════════════════════════
+   Drone Config Story — Large Canvas
+   ═══════════════════════════════════════════ */
+.animation-scene__canvas svg#ds-svg {
+  max-width: 800px;
+  width: 100%;
+}
